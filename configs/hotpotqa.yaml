@@ -1,0 +1,61 @@
+# DynaKRAG — HotpotQA configuration (AAAI 2027 Camera-Ready)
+seed: 13
+output_dir: artifacts/hotpotqa
+
+data:
+  train_jsonl: data/hotpotqa/train_1000.jsonl
+  eval_jsonl: data/hotpotqa/dev_7405.jsonl
+
+retrieval:
+  corpus_jsonl: data/hotpotqa/corpus.jsonl
+  faiss_index_path: data/hotpotqa/bge_large_en_v1_5.faiss
+  rrf_results_jsonl: data/hotpotqa/rrf_frontiers.jsonl
+  bge_model: BAAI/bge-large-en-v1.5
+  device: cuda:0
+
+generation:
+  base_url: http://127.0.0.1:8000/v1
+  model: Qwen/Qwen2.5-7B-Instruct
+  temperature: 0.0
+  timeout: 120
+
+controller:
+  action_set:
+    - retrieve_more
+    - sufficiency_check
+    - gap_query
+    - bridge_entity_expand
+    - rewrite_query
+    - stop_answer
+  max_steps: 4
+  step_top_k: 3
+  final_context_k: 12
+  dense_pool_top_k: 10
+  max_retrieval_calls: null
+  action_selection: learned
+  fixed_horizon: false
+  control_max_tokens: 192
+  retrieval_call_cost: 128.0
+  control_llm_cost: 128.0
+  compression:
+    enabled: true
+    prompt_style: answer_focused
+    max_snippets: 8
+    max_new_tokens: 256
+  final_answer:
+    prompt_style: strict_multihop
+    max_new_tokens: 48
+
+training:
+  lambda_opportunity: 0.0
+  beta_cost: 0.0
+  n_estimators: 300
+  min_samples_leaf: 8
+  calibration_fraction: 0.2
+  exploration_fixed_horizon: true
+  advantage_labels_jsonl: artifacts/hotpotqa/advantage_labels.jsonl
+  continuation_labels_jsonl: artifacts/hotpotqa/continuation_labels.jsonl
+
+models:
+  advantage_path: artifacts/hotpotqa/advantage_scorer.pkl
+  continuation_path: artifacts/hotpotqa/continuation_gate.pkl

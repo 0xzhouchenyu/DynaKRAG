@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dynakrag"
+version = "1.0.0"
+description = "DynaKRAG: A Unified Framework for Learnable Evidence Control in Multi-Hop Retrieval-Augmented Generation (AAAI 2027)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+retrieval = [
+    "faiss-cpu>=1.8.0",
+    "rank-bm25>=0.2.2",
+    "torch>=2.1",
+    "transformers>=4.40",
+]
+dev = [
+    "pytest>=7.4",
+]
+
+[project.scripts]
+dynakrag = "dynakrag.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dynakrag*"]
